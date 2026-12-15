@@ -1,0 +1,111 @@
+{
+  "clauses": [
+    {
+      "excerpt": "## Definitions and assumptions\n\nUse the paper’s one-based labels for positions and initial items. A parked item stays at the top position throughout its recursive block. The initial block parks the top label itself.\n\nAt sizes at least four, the levels below the penultimate level use the cyclic schedule. Corollary Eight and Theorem Eighteen, part b, give the net state of the actual penultimate call as below. A cycle sends each listed point to its successor and fixes unlisted points. Composition is from right to left. At size two use the swap shared by the cyclic and classic variants.\n\n$$\n\\begin{gathered}\nn\\in\\mathbb N,\\quad n\\ge 2,\\quad n\\equiv 0\\pmod 2,\\quad [n]=\\{1,\\ldots,n\\},\\\\\nA=(1\\,2\\,\\cdots\\,n-2),\\qquad\nW=(n-1,E_n),\\qquad U=A^{n-1}\\circ W,\\\\\nE_n=\n\\begin{cases}\n(1,\\ldots,n-2) & n\\equiv 0\\pmod 4,\\\\\n(1,\\ldots,m,2m,2m-1,\\ldots,m+1),\\quad m=(n-2)/2 & n\\equiv 2\\pmod 4,\n\\end{cases}\\\\\nT_n(x)=\n\\begin{cases}\nn-1 & n\\equiv 0\\pmod 4,\\ x=1,\\\\\nn & n\\equiv 0\\pmod 4,\\ x=2,\\\\\nn+1-x & \\text{otherwise},\n\\end{cases}\n\\qquad\nZ_n=U^{-n}\\circ T_n\\ (n\\ge4),\\qquad Z_2=(1\\,2).\n\\end{gathered}\n$$",
+      "id": "domain-and-top-step",
+      "lean_fragment": "/-- Inverse of the cyclic net through level n minus two, extended by identity. -/\nprivate def cyclicLowerNetInv (n x : Nat) : Nat :=\n  if x = 1 then n - 2\n  else if 2 ≤ x ∧ x ≤ n - 2 then x - 1\n  else x\n\n/-- Predecessor in the cycle starting at the penultimate label, then following\nDefinition 22's penultimate parking order. -/\nprivate def penultimateCycleInv (n x : Nat) : Nat :=\n  if x = 1 then n - 1\n  else if n % 4 = 0 then\n    if 2 ≤ x ∧ x ≤ n - 1 then x - 1 else x\n  else\n    let m := (n - 2) / 2\n    if x = n - 1 then m + 1\n    else if 2 ≤ x ∧ x ≤ m then x - 1\n    else if x = 2 * m then m\n    else if m + 1 ≤ x ∧ x < 2 * m then x + 1\n    else x\n\n/-- Theorem 18(b) gives the actual lower net as the cyclic lower net to the\npower n minus one, composed with the penultimate parking cycle. The cyclic\nlower net has order n minus two, so only one copy remains. -/\nprivate def penultimateNetInv (n x : Nat) : Nat :=\n  penultimateCycleInv n (cyclicLowerNetInv n x)\n\n/-- The inverse array of Proposition 21 for even sizes. -/\nprivate def targetState (n x : Nat) : Nat :=\n  if x = 0 ∨ n < x then x\n  else if n % 4 = 0 ∧ x = 1 then n - 1\n  else if n % 4 = 0 ∧ x = 2 then n\n  else n + 1 - x\n\n/-- Definition 22's product, with the cyclic swap at size two. -/\nprivate def topStep (n x : Nat) : Nat :=\n  if n = 2 then targetState n x\n  else iterate (penultimateNetInv n) n (targetState n x)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "At size two use the following values.\n\n$$F_2(0)=2,\\qquad F_2(1)=1.$$",
+      "id": "size-two",
+      "lean_fragment": "/-- Closed value at a round, including the initial top label at round zero. -/\nprivate def closedAt (n i : Nat) : Nat :=\n  if n = 2 then (if i = 0 then 2 else 1)\n  else if n % 4 = 0 then residueZeroAt n i",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For sizes congruent to zero modulo four use the following formula. The two paired runs are empty at size four.\n\n$$\n\\begin{gathered}\nn=4J+4,\\quad J\\in\\mathbb N,\\qquad F_n(0)=n,\\\\\nF_n(2j-1)=n-1-4j,\\qquad F_n(2j)=4j+2 \\quad (1\\le j\\le J),\\\\\nF_n(2J+2j+1)=n-3-4j,\\qquad F_n(2J+2j+2)=4j+4 \\quad (0\\le j<J),\\\\\n(F_n(4J+1), F_n(4J+2), F_n(4J+3))=(1,n-1,2).\n\\end{gathered}\n$$",
+      "id": "residue-zero",
+      "lean_fragment": "/-- Theorem 23(b)'s list starting at the top label, indexed by round. -/\nprivate def residueZeroAt (n i : Nat) : Nat :=\n  let count := (n - 4) / 4\n  if i = 0 then n\n  else if i ≤ 2 * count then\n    let j := (i + 1) / 2\n    if i % 2 = 1 then n - 1 - 4 * j else 4 * j + 2\n  else if i ≤ 4 * count then\n    let j := (i - (2 * count + 1)) / 2\n    if i % 2 = 1 then n - 3 - 4 * j else 4 * j + 4\n  else if i = 4 * count + 1 then 1\n  else if i = 4 * count + 2 then n - 1\n  else 2",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For sizes congruent to two modulo four and at least six use the following formula. All indices in the paired runs range over integers.\n\n$$\n\\begin{gathered}\nn=4a+2,\\quad a\\in\\mathbb N,\\quad a\\ge1,\\qquad\nq_j=\\begin{cases}\nn-1 & j=0,\\\\\n2j & 1\\le j\\le a,\\\\\n2(j-a)-1 & a+1\\le j\\le 2a+1,\n\\end{cases}\\\\[3pt]\nR_0=n-1,\\qquad R_{2a+1}=2,\\\\\n(R_{2t+1},R_{2t+2})=(q_{2t+3},\\,n+1-q_{2t+3})\\quad (0\\le t<a),\\\\\n(R_{2a+2+2t},R_{2a+3+2t})=(q_{2t+2},\\,n+1-q_{2t+2})\\quad (0\\le t<a),\\\\\nr=\\begin{cases}\na & a\\equiv 0\\pmod 2,\\\\\n3a+2 & a\\equiv 1\\pmod 2,\n\\end{cases}\n\\qquad F_n(i)=R_{(i+r)\\bmod n}\\quad (0\\le i<n).\n\\end{gathered}\n$$",
+      "id": "residue-two",
+      "lean_fragment": "/-- Label at an index in the penultimate net's support cycle for the\nresidue-two case, starting at n minus one. -/\nprivate def supportAt (a j : Nat) : Nat :=\n  if j = 0 then 4 * a + 1\n  else if j ≤ a then 2 * j\n  else 2 * (j - a) - 1\n\n/-- The expanded first-return list, before moving the top label to the front. -/\nprivate def expandedAt (a k : Nat) : Nat :=\n  if k = 0 then 4 * a + 1\n  else if k < 2 * a + 1 then\n    let x := supportAt a (2 * ((k - 1) / 2) + 3)\n    if k % 2 = 1 then x else 4 * a + 3 - x\n  else if k = 2 * a + 1 then 2\n  else\n    let x := supportAt a (2 * ((k - (2 * a + 2)) / 2) + 2)\n    if k % 2 = 0 then x else 4 * a + 3 - x\n\n/-- Closed value at a round, including the initial top label at round zero. -/\nprivate def closedAt (n i : Nat) : Nat :=\n  if n = 2 then (if i = 0 then 2 else 1)\n  else if n % 4 = 0 then residueZeroAt n i\n  else\n    let a := (n - 2) / 4\n    let topIndex := if a % 2 = 0 then a else 3 * a + 2\n    expandedAt a ((i + topIndex) % n)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "F_n(i)=Z_n^i(n)\\quad (0\\le i<n),\\qquad",
+      "id": "round-by-round",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ n : Nat, 2 ≤ n → n % 2 = 0 →\n    (∀ i : Nat, i < n → closedAt n i = iterate (topStep n) i n) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Z_n^n(n)=n,\\qquad",
+      "id": "return",
+      "lean_fragment": "    iterate (topStep n) n n = n ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "\\{F_n(i)\\mid 0\\le i<n\\}=[n].",
+      "id": "coverage",
+      "lean_fragment": "    List.Perm ((List.range n).map (closedAt n)) ((List.range n).map Nat.succ)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-1095cde1537fba6ea5c02e5491d29ef33667658c",
+  "reading": {
+    "en": {
+      "contribution": "The target specifies a direct formula for each round at every even size at least two. At sizes congruent to two modulo four and at least six it expands the support orbit into two runs and rotates the resulting list to start at the top label. The proposition requires agreement with Russo’s prescribed order, return to the initial label, and exact coverage.",
+      "credit": "Luís M. S. Russo posed the closed-form question, specified the extremal schedule and the swap at size two, and described the full orbit when the size is divisible by four. The Trureturing contributors credited in Lean4Human 0C0E proved the prescribed sweep and reversal at sizes congruent to two modulo four, including the single top orbit and the bijection of power-indexed labels for sizes at least six.",
+      "motivation": "Russo defines the item parked at the top in each recursive block by successive powers of a permutation. His first question in item 2 asks for a closed formula for that order. The formula lets a reader recover a parked label directly from the size and round.",
+      "statement": "Prove that the following direct formula gives the parked item in every round. Round zero represents the initial block. The ordered parking list consists of the subsequent terms.\n\nAt size two use the following values.\n\n$$F_2(0)=2,\\qquad F_2(1)=1.$$\n\nFor sizes congruent to zero modulo four use the following formula. The two paired runs are empty at size four.\n\n$$\n\\begin{gathered}\nn=4J+4,\\quad J\\in\\mathbb N,\\qquad F_n(0)=n,\\\\\nF_n(2j-1)=n-1-4j,\\qquad F_n(2j)=4j+2 \\quad (1\\le j\\le J),\\\\\nF_n(2J+2j+1)=n-3-4j,\\qquad F_n(2J+2j+2)=4j+4 \\quad (0\\le j<J),\\\\\n(F_n(4J+1), F_n(4J+2), F_n(4J+3))=(1,n-1,2).\n\\end{gathered}\n$$\n\nFor sizes congruent to two modulo four and at least six use the following formula. All indices in the paired runs range over integers.\n\n$$\n\\begin{gathered}\nn=4a+2,\\quad a\\in\\mathbb N,\\quad a\\ge1,\\qquad\nq_j=\\begin{cases}\nn-1 & j=0,\\\\\n2j & 1\\le j\\le a,\\\\\n2(j-a)-1 & a+1\\le j\\le 2a+1,\n\\end{cases}\\\\[3pt]\nR_0=n-1,\\qquad R_{2a+1}=2,\\\\\n(R_{2t+1},R_{2t+2})=(q_{2t+3},\\,n+1-q_{2t+3})\\quad (0\\le t<a),\\\\\n(R_{2a+2+2t},R_{2a+3+2t})=(q_{2t+2},\\,n+1-q_{2t+2})\\quad (0\\le t<a),\\\\\nr=\\begin{cases}\na & a\\equiv 0\\pmod 2,\\\\\n3a+2 & a\\equiv 1\\pmod 2,\n\\end{cases}\n\\qquad F_n(i)=R_{(i+r)\\bmod n}\\quad (0\\le i<n).\n\\end{gathered}\n$$\n\nFor every allowed size, prove the pointwise equality, the return to the initial label, and coverage of all items.\n\n$$\nF_n(i)=Z_n^i(n)\\quad (0\\le i<n),\\qquad\nZ_n^n(n)=n,\\qquad\n\\{F_n(i)\\mid 0\\le i<n\\}=[n].\n$$",
+      "title": "A closed formula for top-level parking in Russo’s extremal Heap construction"
+    },
+    "zh": {
+      "contribution": "目标对每个至少为二的偶数规模给出各轮停车标签的直接公式。对至少为六且模四余二的规模，公式将支撑上的轨道展开为两段，再将列表循环移位至顶位标签开头。命题要求公式与 Russo 的指定顺序逐项一致，且轨道回到初始标签并恰好覆盖每个标签一次。",
+      "credit": "Luís M. S. Russo 提出了闭式问题，规定了极值构造的调度和规模为二时的交换，并给出了规模为四的倍数时的完整轨道。Lean4Human 0C0E 所引的 Trureturing 贡献者证明了规模模四余二时的指定扫描及最终反转，并在规模至少为六时证明顶层置换只有一个轨道，按置换幂索引的停车标签构成双射。",
+      "motivation": "Russo 用置换的逐次幂确定每个递归块停在顶位的物品。第 2 项的第一分句询问这一顺序的闭式。闭式可以直接由规模和轮次求出停车物品的标签。",
+      "statement": "证明下面的直接公式给出每个轮次的停车物品。轮次零为初始块，顶层停车顺序取其后的有序项。\n\n规模二的公式如下。\n\n$$F_2(0)=2,\\qquad F_2(1)=1.$$\n\n规模模四余零时采用以下公式。规模四时两个配对段均为空。\n\n$$\n\\begin{gathered}\nn=4J+4,\\quad J\\in\\mathbb N,\\qquad F_n(0)=n,\\\\\nF_n(2j-1)=n-1-4j,\\qquad F_n(2j)=4j+2 \\quad (1\\le j\\le J),\\\\\nF_n(2J+2j+1)=n-3-4j,\\qquad F_n(2J+2j+2)=4j+4 \\quad (0\\le j<J),\\\\\n(F_n(4J+1), F_n(4J+2), F_n(4J+3))=(1,n-1,2).\n\\end{gathered}\n$$\n\n规模模四余二且至少为六时采用以下公式。配对段中的索引都在整数范围内取值。\n\n$$\n\\begin{gathered}\nn=4a+2,\\quad a\\in\\mathbb N,\\quad a\\ge1,\\qquad\nq_j=\\begin{cases}\nn-1 & j=0,\\\\\n2j & 1\\le j\\le a,\\\\\n2(j-a)-1 & a+1\\le j\\le 2a+1,\n\\end{cases}\\\\[3pt]\nR_0=n-1,\\qquad R_{2a+1}=2,\\\\\n(R_{2t+1},R_{2t+2})=(q_{2t+3},\\,n+1-q_{2t+3})\\quad (0\\le t<a),\\\\\n(R_{2a+2+2t},R_{2a+3+2t})=(q_{2t+2},\\,n+1-q_{2t+2})\\quad (0\\le t<a),\\\\\nr=\\begin{cases}\na & a\\equiv 0\\pmod 2,\\\\\n3a+2 & a\\equiv 1\\pmod 2,\n\\end{cases}\n\\qquad F_n(i)=R_{(i+r)\\bmod n}\\quad (0\\le i<n).\n\\end{gathered}\n$$\n\n对上述每个规模，证明逐项等式、回到初始标签及全覆盖。\n\n$$\nF_n(i)=Z_n^i(n)\\quad (0\\le i<n),\\qquad\nZ_n^n(n)=n,\\qquad\n\\{F_n(i)\\mid 0\\le i<n\\}=[n].\n$$",
+      "title": "Russo 极值 Heap 构造的顶层停车顺序闭式"
+    }
+  },
+  "repository": "lean4human/L4H-20261215-104822-0A58-RussoTopParkingOrder",
+  "review_scope": {
+    "boundary_cases": "n = 2 uses the cyclic swap. At n = 4 both paired runs are empty. At n = 6 and n = 10 the residue-two formula exercises the two parity choices for the rotation. The arithmetic check gives [2,1], [4,1,3,2], [6,5,3,4,2,1] and [10,5,6,2,4,7,3,8,9,1].",
+    "correspondence": {
+      "conclusion": "Equality at every round 0 ≤ i < n specifies the entire order, return specifies the closing step, and the list-permutation clause specifies exactly one occurrence of each label. The subsequent entries after round zero give exactly the parked items asked for.",
+      "correspondence": "The English formulas in the frozen README agree with the English publication metadata and the Chinese formulas. The Chinese source and structured reference translate “first clause” as “首句”, which literally denotes the first sentence. The statement, title, page and item still identify the closed-form question. “第一分句” would name its precise boundary.",
+      "definitions": "Definition 22, p. 16, prescribes cyclic levels through n−2, E_n at level n−1, and the top order determined by U⁻ⁿ ∘ T_n, with a separate size-two swap. Corollary 8 and Theorem 18(b) derive the actual U. Proposition 21 gives the terminal array, whose inverse is T_n. https://arxiv.org/pdf/2611.22780v1#page=16",
+      "hypotheses": "The source’s extremal variant uses even natural sizes n ≥ 2 and one-based labels, with the input order fixed by Definition 22. Its n-cycle condition is established by the closed order, return and coverage clauses.",
+      "reviewer": "site-review--ecomFtb-u1oWxC_ZCCsdJamL1V4hc_nGqLf9WxZbSM",
+      "scope": "The closed form covers every even size in Definition 22. The odd-size part of item 2 and item 3 concern other constructions. The question in item 1 is represented by 0C0E, whose pinned prior proof covers the prescribed residue-two sweep and power-indexed orbit. Its scope explains both the overlap and the additional direct indexing in this target. https://github.com/the-omega-institute/trureturing/blob/0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5/D5/S3/Combinatorics/Permutation/RussoExtremalHeap.lean#L688-L734",
+      "source_statement": "Russo, arXiv:2611.22780v1, §10, Limitations and open questions, item 2, first clause, printed p. 20, reads “We found no closed formula for the parking order at the top level”. The item continues with the odd-size question. The dated reference is accurate for the first clause at the release of v1 on 2026-11-17. https://arxiv.org/pdf/2611.22780v1#page=20"
+    },
+    "dependencies": "The standalone target imports Mathlib and defines the orbit and direct formula locally. The mathematical correspondence uses Corollary 8, p. 10, Theorem 18(b)–(c), p. 14, Proposition 21 and Definition 22, p. 16, the proof of Theorem 23(b), p. 17, and the residue-two discussion, p. 18. The p. 16–18 references are background for the exact target. The p. 20 reference carries open-as-of for the original question. The cited 0C0E result is credited background for the overlapping residue-two orbit and the separate correctness statement.",
+    "domains": "One-based labels 1,…,n with initial top label n. Rounds use natural indices with 0 ≤ i < n, and the return uses step n. The n = 4J+4 and n = 4a+2 branches partition the even sizes at least four, and the second branch forces a ≥ 1.",
+    "nonvacuity": "The hypotheses admit all even natural sizes beginning at two. Definition 22 fixes the lower construction for each such size. The residue-zero cycle and the residue-two support traversal give a full top orbit, which makes the prescribed top parking order valid at every admitted size.",
+    "preparer": "site-publication-1095cde1537fba6ea5c02e5491d29ef33667658c",
+    "reviewer": "site-review--ecomFtb-u1oWxC_ZCCsdJamL1V4hc_nGqLf9WxZbSM",
+    "source_sha256": "298e8049a02f3b65da4152d11614726ad07a0841910dd3500466290644f3cedd",
+    "target_digest": "cca2694217f93758314d00ceb79333b2b7a359182d37fecf7cb7cf7a67127a0f"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Luís M. S. Russo"
+    ],
+    "locator": "§10, Limitations and open questions, item 2, first clause, p. 20",
+    "path": "README.md",
+    "prior_credit": "Russo defines the top parking order by permutation powers and gives the size-two swap in Definition 22. The proof of Theorem 23(b) gives the full orbit for sizes divisible by four. The Trureturing contributors’ public Lean proof cited by Lean4Human 0C0E establishes the prescribed residue-two sweep and its reversal outcome, including the single top orbit and bijectivity of the power-indexed parked labels for sizes at least six.",
+    "revision": "1095cde1537fba6ea5c02e5491d29ef33667658c",
+    "sha256": "298e8049a02f3b65da4152d11614726ad07a0841910dd3500466290644f3cedd"
+  },
+  "source_digest": "298e8049a02f3b65da4152d11614726ad07a0841910dd3500466290644f3cedd",
+  "sources": {
+    "README.md": {
+      "sha256": "298e8049a02f3b65da4152d11614726ad07a0841910dd3500466290644f3cedd"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\n/-!\nPrepared statement for the first clause of Russo's §10 item 2.\nLabels are the printed one-based natural numbers. The target below is a\nproposition for a future theorem, and this file is a draft.\n-/\n\n/-- Apply a function the indicated number of times. -/\nprivate def iterate (step : Nat → Nat) : Nat → Nat → Nat\n  | 0, x => x\n  | i + 1, x => step (iterate step i x)\n\n/-- Inverse of the cyclic net through level n minus two, extended by identity. -/\nprivate def cyclicLowerNetInv (n x : Nat) : Nat :=\n  if x = 1 then n - 2\n  else if 2 ≤ x ∧ x ≤ n - 2 then x - 1\n  else x\n\n/-- Predecessor in the cycle starting at the penultimate label, then following\nDefinition 22's penultimate parking order. -/\nprivate def penultimateCycleInv (n x : Nat) : Nat :=\n  if x = 1 then n - 1\n  else if n % 4 = 0 then\n    if 2 ≤ x ∧ x ≤ n - 1 then x - 1 else x\n  else\n    let m := (n - 2) / 2\n    if x = n - 1 then m + 1\n    else if 2 ≤ x ∧ x ≤ m then x - 1\n    else if x = 2 * m then m\n    else if m + 1 ≤ x ∧ x < 2 * m then x + 1\n    else x\n\n/-- Theorem 18(b) gives the actual lower net as the cyclic lower net to the\npower n minus one, composed with the penultimate parking cycle. The cyclic\nlower net has order n minus two, so only one copy remains. -/\nprivate def penultimateNetInv (n x : Nat) : Nat :=\n  penultimateCycleInv n (cyclicLowerNetInv n x)\n\n/-- The inverse array of Proposition 21 for even sizes. -/\nprivate def targetState (n x : Nat) : Nat :=\n  if x = 0 ∨ n < x then x\n  else if n % 4 = 0 ∧ x = 1 then n - 1\n  else if n % 4 = 0 ∧ x = 2 then n\n  else n + 1 - x\n\n/-- Definition 22's product, with the cyclic swap at size two. -/\nprivate def topStep (n x : Nat) : Nat :=\n  if n = 2 then targetState n x\n  else iterate (penultimateNetInv n) n (targetState n x)\n\n/-- Theorem 23(b)'s list starting at the top label, indexed by round. -/\nprivate def residueZeroAt (n i : Nat) : Nat :=\n  let count := (n - 4) / 4\n  if i = 0 then n\n  else if i ≤ 2 * count then\n    let j := (i + 1) / 2\n    if i % 2 = 1 then n - 1 - 4 * j else 4 * j + 2\n  else if i ≤ 4 * count then\n    let j := (i - (2 * count + 1)) / 2\n    if i % 2 = 1 then n - 3 - 4 * j else 4 * j + 4\n  else if i = 4 * count + 1 then 1\n  else if i = 4 * count + 2 then n - 1\n  else 2\n\n/-- Label at an index in the penultimate net's support cycle for the\nresidue-two case, starting at n minus one. -/\nprivate def supportAt (a j : Nat) : Nat :=\n  if j = 0 then 4 * a + 1\n  else if j ≤ a then 2 * j\n  else 2 * (j - a) - 1\n\n/-- The expanded first-return list, before moving the top label to the front. -/\nprivate def expandedAt (a k : Nat) : Nat :=\n  if k = 0 then 4 * a + 1\n  else if k < 2 * a + 1 then\n    let x := supportAt a (2 * ((k - 1) / 2) + 3)\n    if k % 2 = 1 then x else 4 * a + 3 - x\n  else if k = 2 * a + 1 then 2\n  else\n    let x := supportAt a (2 * ((k - (2 * a + 2)) / 2) + 2)\n    if k % 2 = 0 then x else 4 * a + 3 - x\n\n/-- Closed value at a round, including the initial top label at round zero. -/\nprivate def closedAt (n i : Nat) : Nat :=\n  if n = 2 then (if i = 0 then 2 else 1)\n  else if n % 4 = 0 then residueZeroAt n i\n  else\n    let a := (n - 2) / 4\n    let topIndex := if a % 2 = 0 then a else 3 * a + 2\n    expandedAt a ((i + topIndex) % n)\n\n/-- Proposed type of the settling theorem. Round-by-round equality specifies\nthe order, the return closes the cycle, and the list permutation ensures each\nlabel occurs exactly once. The parking order comprises rounds one onward. -/\ndef wishpool_target_prop : Prop :=\n  ∀ n : Nat, 2 ≤ n → n % 2 = 0 →\n    (∀ i : Nat, i < n → closedAt n i = iterate (topStep n) i n) ∧\n    iterate (topStep n) n n = n ∧\n    List.Perm ((List.range n).map (closedAt n)) ((List.range n).map Nat.succ)\n",
+    "state": "preparing",
+    "target_digest": "cca2694217f93758314d00ceb79333b2b7a359182d37fecf7cb7cf7a67127a0f"
+  },
+  "target_id": "proposition"
+}

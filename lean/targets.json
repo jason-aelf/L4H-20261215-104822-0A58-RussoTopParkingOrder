@@ -12,18 +12,6 @@
   "targets": {
     "proposition": {
       "kind": "open-question",
-      "state": "preparing",
-      "target_digest": "cca2694217f93758314d00ceb79333b2b7a359182d37fecf7cb7cf7a67127a0f",
-      "source": {
-        "revision": "1095cde1537fba6ea5c02e5491d29ef33667658c",
-        "path": "README.md",
-        "sha256": "298e8049a02f3b65da4152d11614726ad07a0841910dd3500466290644f3cedd",
-        "authors": [
-          "Luís M. S. Russo"
-        ],
-        "locator": "§10, Limitations and open questions, item 2, first clause, p. 20",
-        "prior_credit": "Russo defines the top parking order by permutation powers and gives the size-two swap in Definition 22. The proof of Theorem 23(b) gives the full orbit for sizes divisible by four. The Trureturing contributors’ public Lean proof cited by Lean4Human 0C0E establishes the prescribed residue-two sweep and its reversal outcome, including the single top orbit and bijectivity of the power-indexed parked labels for sizes at least six."
-      },
       "reading": {
         "en": {
           "statement": "Prove that the following direct formula gives the parked item in every round. Round zero represents the initial block. The ordered parking list consists of the subsequent terms.\n\nAt size two use the following values.\n\n$$F_2(0)=2,\\qquad F_2(1)=1.$$\n\nFor sizes congruent to zero modulo four use the following formula. The two paired runs are empty at size four.\n\n$$\n\\begin{gathered}\nn=4J+4,\\quad J\\in\\mathbb N,\\qquad F_n(0)=n,\\\\\nF_n(2j-1)=n-1-4j,\\qquad F_n(2j)=4j+2 \\quad (1\\le j\\le J),\\\\\nF_n(2J+2j+1)=n-3-4j,\\qquad F_n(2J+2j+2)=4j+4 \\quad (0\\le j<J),\\\\\n(F_n(4J+1), F_n(4J+2), F_n(4J+3))=(1,n-1,2).\n\\end{gathered}\n$$\n\nFor sizes congruent to two modulo four and at least six use the following formula. All indices in the paired runs range over integers.\n\n$$\n\\begin{gathered}\nn=4a+2,\\quad a\\in\\mathbb N,\\quad a\\ge1,\\qquad\nq_j=\\begin{cases}\nn-1 & j=0,\\\\\n2j & 1\\le j\\le a,\\\\\n2(j-a)-1 & a+1\\le j\\le 2a+1,\n\\end{cases}\\\\[3pt]\nR_0=n-1,\\qquad R_{2a+1}=2,\\\\\n(R_{2t+1},R_{2t+2})=(q_{2t+3},\\,n+1-q_{2t+3})\\quad (0\\le t<a),\\\\\n(R_{2a+2+2t},R_{2a+3+2t})=(q_{2t+2},\\,n+1-q_{2t+2})\\quad (0\\le t<a),\\\\\nr=\\begin{cases}\na & a\\equiv 0\\pmod 2,\\\\\n3a+2 & a\\equiv 1\\pmod 2,\n\\end{cases}\n\\qquad F_n(i)=R_{(i+r)\\bmod n}\\quad (0\\le i<n).\n\\end{gathered}\n$$\n\nFor every allowed size, prove the pointwise equality, the return to the initial label, and coverage of all items.\n\n$$\nF_n(i)=Z_n^i(n)\\quad (0\\le i<n),\\qquad\nZ_n^n(n)=n,\\qquad\n\\{F_n(i)\\mid 0\\le i<n\\}=[n].\n$$",
@@ -35,7 +23,43 @@
           "title": "Russo 极值 Heap 构造的顶层停车顺序闭式",
           "value": "该公式只需固定次数的整数运算与分支判断，即可由偶数规模及轮次直接求得停车物品的标签。形式化验证逐项符合定义 22、回到顶位标签并覆盖所有标签，即可确认完整的有序停车列表，其中包括规模至少为六的模四余二情形的公式。"
         }
-      }
+      },
+      "review": {
+        "boundary_cases": "n = 2 uses the cyclic swap. At n = 4 both paired runs are empty. At n = 6 and n = 10 the residue-two formula exercises the two parity choices for the rotation. The arithmetic check gives [2,1], [4,1,3,2], [6,5,3,4,2,1] and [10,5,6,2,4,7,3,8,9,1].",
+        "correspondence": {
+          "conclusion": "Equality at every round 0 ≤ i < n specifies the entire order, return specifies the closing step, and the list-permutation clause specifies exactly one occurrence of each label. The subsequent entries after round zero give exactly the parked items asked for.",
+          "correspondence": "The English formulas in the frozen README agree with the English publication metadata and the Chinese formulas. The Chinese source and structured reference translate “first clause” as “首句”, which literally denotes the first sentence. The statement, title, page and item still identify the closed-form question. “第一分句” would name its precise boundary.",
+          "definitions": "Definition 22, p. 16, prescribes cyclic levels through n−2, E_n at level n−1, and the top order determined by U⁻ⁿ ∘ T_n, with a separate size-two swap. Corollary 8 and Theorem 18(b) derive the actual U. Proposition 21 gives the terminal array, whose inverse is T_n. https://arxiv.org/pdf/2611.22780v1#page=16",
+          "hypotheses": "The source’s extremal variant uses even natural sizes n ≥ 2 and one-based labels, with the input order fixed by Definition 22. Its n-cycle condition is established by the closed order, return and coverage clauses.",
+          "reviewer": "site-review--ecomFtb-u1oWxC_ZCCsdJamL1V4hc_nGqLf9WxZbSM",
+          "scope": "The closed form covers every even size in Definition 22. The odd-size part of item 2 and item 3 concern other constructions. The question in item 1 is represented by 0C0E, whose pinned prior proof covers the prescribed residue-two sweep and power-indexed orbit. Its scope explains both the overlap and the additional direct indexing in this target. https://github.com/the-omega-institute/trureturing/blob/0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5/D5/S3/Combinatorics/Permutation/RussoExtremalHeap.lean#L688-L734",
+          "source_statement": "Russo, arXiv:2611.22780v1, §10, Limitations and open questions, item 2, first clause, printed p. 20, reads “We found no closed formula for the parking order at the top level”. The item continues with the odd-size question. The dated reference is accurate for the first clause at the release of v1 on 2026-11-17. https://arxiv.org/pdf/2611.22780v1#page=20"
+        },
+        "dependencies": "The standalone target imports Mathlib and defines the orbit and direct formula locally. The mathematical correspondence uses Corollary 8, p. 10, Theorem 18(b)–(c), p. 14, Proposition 21 and Definition 22, p. 16, the proof of Theorem 23(b), p. 17, and the residue-two discussion, p. 18. The p. 16–18 references are background for the exact target. The p. 20 reference carries open-as-of for the original question. The cited 0C0E result is credited background for the overlapping residue-two orbit and the separate correctness statement.",
+        "domains": "One-based labels 1,…,n with initial top label n. Rounds use natural indices with 0 ≤ i < n, and the return uses step n. The n = 4J+4 and n = 4a+2 branches partition the even sizes at least four, and the second branch forces a ≥ 1.",
+        "evidence": {
+          "audit_sha256": "d3e584e93a506f74d07793b6bde8a31704bafb3e660678cb65120b240f64046d",
+          "owner_pull_request": 1,
+          "proposal_sha256": "7b76da69c2d463856f36a6f31223067aba07392b3326ca4fc9f9d320a0a9a545"
+        },
+        "nonvacuity": "The hypotheses admit all even natural sizes beginning at two. Definition 22 fixes the lower construction for each such size. The residue-zero cycle and the residue-two support traversal give a full top orbit, which makes the prescribed top parking order valid at every admitted size.",
+        "preparer": "site-publication-1095cde1537fba6ea5c02e5491d29ef33667658c",
+        "reviewer": "site-review--ecomFtb-u1oWxC_ZCCsdJamL1V4hc_nGqLf9WxZbSM",
+        "source_sha256": "298e8049a02f3b65da4152d11614726ad07a0841910dd3500466290644f3cedd",
+        "target_digest": "cca2694217f93758314d00ceb79333b2b7a359182d37fecf7cb7cf7a67127a0f"
+      },
+      "source": {
+        "authors": [
+          "Luís M. S. Russo"
+        ],
+        "locator": "§10, Limitations and open questions, item 2, first clause, p. 20",
+        "path": "README.md",
+        "prior_credit": "Russo defines the top parking order by permutation powers and gives the size-two swap in Definition 22. The proof of Theorem 23(b) gives the full orbit for sizes divisible by four. The Trureturing contributors’ public Lean proof cited by Lean4Human 0C0E establishes the prescribed residue-two sweep and its reversal outcome, including the single top orbit and bijectivity of the power-indexed parked labels for sizes at least six.",
+        "revision": "1095cde1537fba6ea5c02e5491d29ef33667658c",
+        "sha256": "298e8049a02f3b65da4152d11614726ad07a0841910dd3500466290644f3cedd"
+      },
+      "state": "ready",
+      "target_digest": "cca2694217f93758314d00ceb79333b2b7a359182d37fecf7cb7cf7a67127a0f"
     }
   }
 }
