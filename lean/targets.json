@@ -9,5 +9,33 @@
   "harness_revision": "4b61356bc65d05ed90cee2f342db5cae1e8c2381",
   "repository": "lean4human/L4H-20261215-104822-0A58-RussoTopParkingOrder",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "state": "preparing",
+      "target_digest": "cca2694217f93758314d00ceb79333b2b7a359182d37fecf7cb7cf7a67127a0f",
+      "source": {
+        "revision": "1095cde1537fba6ea5c02e5491d29ef33667658c",
+        "path": "README.md",
+        "sha256": "298e8049a02f3b65da4152d11614726ad07a0841910dd3500466290644f3cedd",
+        "authors": [
+          "Luís M. S. Russo"
+        ],
+        "locator": "§10, Limitations and open questions, item 2, first clause, p. 20",
+        "prior_credit": "Russo defines the top parking order by permutation powers and gives the size-two swap in Definition 22. The proof of Theorem 23(b) gives the full orbit for sizes divisible by four. The Trureturing contributors’ public Lean proof cited by Lean4Human 0C0E establishes the prescribed residue-two sweep and its reversal outcome, including the single top orbit and bijectivity of the power-indexed parked labels for sizes at least six."
+      },
+      "reading": {
+        "en": {
+          "statement": "Prove that the following direct formula gives the parked item in every round. Round zero represents the initial block. The ordered parking list consists of the subsequent terms.\n\nAt size two use the following values.\n\n$$F_2(0)=2,\\qquad F_2(1)=1.$$\n\nFor sizes congruent to zero modulo four use the following formula. The two paired runs are empty at size four.\n\n$$\n\\begin{gathered}\nn=4J+4,\\quad J\\in\\mathbb N,\\qquad F_n(0)=n,\\\\\nF_n(2j-1)=n-1-4j,\\qquad F_n(2j)=4j+2 \\quad (1\\le j\\le J),\\\\\nF_n(2J+2j+1)=n-3-4j,\\qquad F_n(2J+2j+2)=4j+4 \\quad (0\\le j<J),\\\\\n(F_n(4J+1), F_n(4J+2), F_n(4J+3))=(1,n-1,2).\n\\end{gathered}\n$$\n\nFor sizes congruent to two modulo four and at least six use the following formula. All indices in the paired runs range over integers.\n\n$$\n\\begin{gathered}\nn=4a+2,\\quad a\\in\\mathbb N,\\quad a\\ge1,\\qquad\nq_j=\\begin{cases}\nn-1 & j=0,\\\\\n2j & 1\\le j\\le a,\\\\\n2(j-a)-1 & a+1\\le j\\le 2a+1,\n\\end{cases}\\\\[3pt]\nR_0=n-1,\\qquad R_{2a+1}=2,\\\\\n(R_{2t+1},R_{2t+2})=(q_{2t+3},\\,n+1-q_{2t+3})\\quad (0\\le t<a),\\\\\n(R_{2a+2+2t},R_{2a+3+2t})=(q_{2t+2},\\,n+1-q_{2t+2})\\quad (0\\le t<a),\\\\\nr=\\begin{cases}\na & a\\equiv 0\\pmod 2,\\\\\n3a+2 & a\\equiv 1\\pmod 2,\n\\end{cases}\n\\qquad F_n(i)=R_{(i+r)\\bmod n}\\quad (0\\le i<n).\n\\end{gathered}\n$$\n\nFor every allowed size, prove the pointwise equality, the return to the initial label, and coverage of all items.\n\n$$\nF_n(i)=Z_n^i(n)\\quad (0\\le i<n),\\qquad\nZ_n^n(n)=n,\\qquad\n\\{F_n(i)\\mid 0\\le i<n\\}=[n].\n$$",
+          "title": "A closed formula for top-level parking in Russo’s extremal Heap construction",
+          "value": "The formula gives each parked label directly from the even size and round using a fixed number of integer operations and case distinctions. Formal verification of its agreement with Definition 22, the return to the top label, and coverage of all labels would certify the ordered parking list, including the residue-two formula for sizes at least six."
+        },
+        "zh": {
+          "statement": "证明下面的直接公式给出每个轮次的停车物品。轮次零为初始块，顶层停车顺序取其后的有序项。\n\n规模二的公式如下。\n\n$$F_2(0)=2,\\qquad F_2(1)=1.$$\n\n规模模四余零时采用以下公式。规模四时两个配对段均为空。\n\n$$\n\\begin{gathered}\nn=4J+4,\\quad J\\in\\mathbb N,\\qquad F_n(0)=n,\\\\\nF_n(2j-1)=n-1-4j,\\qquad F_n(2j)=4j+2 \\quad (1\\le j\\le J),\\\\\nF_n(2J+2j+1)=n-3-4j,\\qquad F_n(2J+2j+2)=4j+4 \\quad (0\\le j<J),\\\\\n(F_n(4J+1), F_n(4J+2), F_n(4J+3))=(1,n-1,2).\n\\end{gathered}\n$$\n\n规模模四余二且至少为六时采用以下公式。配对段中的索引都在整数范围内取值。\n\n$$\n\\begin{gathered}\nn=4a+2,\\quad a\\in\\mathbb N,\\quad a\\ge1,\\qquad\nq_j=\\begin{cases}\nn-1 & j=0,\\\\\n2j & 1\\le j\\le a,\\\\\n2(j-a)-1 & a+1\\le j\\le 2a+1,\n\\end{cases}\\\\[3pt]\nR_0=n-1,\\qquad R_{2a+1}=2,\\\\\n(R_{2t+1},R_{2t+2})=(q_{2t+3},\\,n+1-q_{2t+3})\\quad (0\\le t<a),\\\\\n(R_{2a+2+2t},R_{2a+3+2t})=(q_{2t+2},\\,n+1-q_{2t+2})\\quad (0\\le t<a),\\\\\nr=\\begin{cases}\na & a\\equiv 0\\pmod 2,\\\\\n3a+2 & a\\equiv 1\\pmod 2,\n\\end{cases}\n\\qquad F_n(i)=R_{(i+r)\\bmod n}\\quad (0\\le i<n).\n\\end{gathered}\n$$\n\n对上述每个规模，证明逐项等式、回到初始标签及全覆盖。\n\n$$\nF_n(i)=Z_n^i(n)\\quad (0\\le i<n),\\qquad\nZ_n^n(n)=n,\\qquad\n\\{F_n(i)\\mid 0\\le i<n\\}=[n].\n$$",
+          "title": "Russo 极值 Heap 构造的顶层停车顺序闭式",
+          "value": "该公式只需固定次数的整数运算与分支判断，即可由偶数规模及轮次直接求得停车物品的标签。形式化验证逐项符合定义 22、回到顶位标签并覆盖所有标签，即可确认完整的有序停车列表，其中包括规模至少为六的模四余二情形的公式。"
+        }
+      }
+    }
+  }
 }
