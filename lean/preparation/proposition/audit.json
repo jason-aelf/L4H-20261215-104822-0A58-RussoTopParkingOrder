@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "At n = 4 the computation A³ = A uses A = (1,2). At n = 2 topStep uses the swap directly. On either branch all intermediate values stay in 1,…,n, and the natural subtractions in the guarded predecessor branches have nonnegative results.",
+      "clause": "domain-and-top-step",
+      "conclusion": "Inversion gives U⁻¹ = W⁻¹ ∘ A⁻¹, in the order applied by penultimateNetInv. On the label interval targetState gives n−1 and n at 1 and 2 when n % 4 = 0 and gives n+1−x otherwise. Exchanging the two reversal images still gives a bijection. The equations iterate g 0 x = x and iterate g (i+1) x = g (iterate g i x) show that topStep is (U⁻¹)^n ∘ T_n = Z_n for n ≥ 4. The size-two branch evaluates T_2(x) = 3−x on the two labels, so it is the separate swap Z_2.",
+      "definitions": "In A the predecessor of 1 is n−2, of 2 ≤ x ≤ n−2 is x−1, and all other labels are fixed. These are the branches of cyclicLowerNetInv. In W the predecessor of 1 is n−1. For the increasing E_n the predecessor of each 2 ≤ x ≤ n−1 is x−1. For the other E_n, read W as (n−1,1,…,m,2m,2m−1,…,m+1). The predecessors of n−1, 2 ≤ x ≤ m, 2m, and m+1 ≤ x < 2m are m+1, x−1, m, and x+1 respectively. Those are precisely the tests and values of penultimateCycleInv.",
+      "dependencies": "Corollary 8 supplies A, Theorem 18(b) supplies the net U, Proposition 21 supplies the desired terminal array whose inverse is T_n, and Definition 22 prescribes the E_n orders, the composition and the size-two swap. https://arxiv.org/pdf/2611.22780v1#page=16",
+      "hypotheses": "Both E_n orders exhaust 1,…,n−2 once. The second concatenates the disjoint intervals 1,…,m and 2m,…,m+1. In either case W is a cycle on 1,…,n−1. A has length n−2, so A^(n−1) = A^(n−2) ∘ A = A. Thus the quoted product U is A ∘ W.",
+      "nonvacuity": "At each n ≥ 4 allowed by the quote, the explicit E_n supplies a permutation of the lower labels and hence a well-defined U and Z_n. At n = 2 the swap gives the required map without lower levels.",
+      "quantifiers": "The quoted n ∈ ℕ, n ≥ 2 and n ≡ 0 mod 2 give exactly ∀ n : Nat, 2 ≤ n → n % 2 = 0. The labels are 1 through n, with n the initial parked label. The admitted sizes partition into 2, 4J+4 with J ≥ 0, and 4a+2 with a ≥ 1.",
+      "scope_and_credit": "These are Russo’s fixed even-size schedules. The top orbit starts at the label n, and its order, return and coverage are the conclusions of the proposition.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The next step sends 1 back to 2, so iterate (topStep 2) 2 2 = 2. Its length-two list [2,1] is a permutation of [1,2], the range mapped by Nat.succ.",
+      "clause": "size-two",
+      "conclusion": "The identity case of iterate gives iterate (topStep 2) 0 2 = 2 = closedAt 2 0. The successor case gives iterate (topStep 2) 1 2 = 3−2 = 1 = closedAt 2 1. These are exactly F_2(0) and F_2(1) and the two instances of the frozen pointwise conjunct.",
+      "definitions": "The first branch of closedAt returns 2 when i = 0 and 1 otherwise. On {1,2}, topStep 2 selects targetState 2, whose remainder tests lead to 3−x.",
+      "dependencies": "Definition 22 gives the cyclic swap. The quoted README values identify its phase, and closedAt and topStep give the same two evaluations. https://arxiv.org/pdf/2611.22780v1#page=16",
+      "hypotheses": "The initial block parks label 2 and the quoted definition of Z_2 is the swap. In the Lean input 3−2 = 1 and 3−1 = 2 realize its two edges.",
+      "nonvacuity": "The branch includes a genuine subsequent round, which parks 1 after the initial label 2.",
+      "quantifiers": "The two quoted values exhaust the natural i < 2. This size satisfies both binders 2 ≤ n and n % 2 = 0.",
+      "scope_and_credit": "Russo supplies the size-two swap. The direct formula incorporates it into the statement for all even sizes.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At J = 0 the odd U-cycle is the singleton 1, so Z_4(4) = 1 and both paired guards admit no positive rounds. The tail gives 4 → 1 → 3 → 2 → 4. In the nonempty runs the two subtracted label values are at least 3 and 5 respectively.",
+      "clause": "residue-zero",
+      "conclusion": "For J ≥ 1 let (A_j,B_j) = (n−1−4j,4j+2) and (C_j,D_j) = (n−3−4j,4j+4) be the quoted pairs. Then Z_n(n) = U⁻²(1) = n−5 = A_1. Reversal under T_n exchanges the entries of each pair, and U⁻ⁿ fixes the even entries, so Z_n(A_j) = B_j and Z_n(C_j) = D_j. From B_j the reversal followed by subtracting four gives A_(j+1) for j < J, and from B_J it gives U⁻²(3) = n−3 = C_0. From D_j it gives C_(j+1) for j < J−1, and from D_(J−1) it gives U⁻²(5) = 1. The tail is 1 → n−1 → 2 → n, since T_n has these values and U⁻ⁿ fixes them. This gives the exact quoted phase and validates the guarded formula from the initial label.",
+      "definitions": "In residueZeroAt, count = (n−4)/4 = J. At i = 2j−1 and i = 2j the quotient (i+1)/2 floors to j. At i = 2J+2j+1 and i = 2J+2j+2, subtracting 2J+1 gives 2j and 2j+1, whose halves floor to j. In both pairs the original round has odd parity for the first entry and even for the second. The bounds make each subtraction nonnegative and force the final else to be exactly i = 4J+3 for i < n.",
+      "dependencies": "The proof of Theorem 23(b) gives Russo’s full residue-zero orbit. The U-cycle calculation and floor-division identities give the phase and round indices in the quoted formula and Lean definition. https://arxiv.org/pdf/2611.22780v1#page=17",
+      "hypotheses": "Here W = (n−1,1,…,n−2). For U = A ∘ W, U(x) = x+2 on 1 ≤ x ≤ n−4, U(n−3) = 1, U(n−2) = n−1, U(n−1) = 2 and U(n) = n. The odd cycle (1,3,…,n−3) has length 2J+1, and (n−1,2,4,…,n−2) has length 2J+2. As n = 2(2J+2) = 2(2J+1)+2, U⁻ⁿ fixes the second cycle and n, and acts on the odd labels by U⁻², or subtraction of four modulo n−2.",
+      "nonvacuity": "J = 1 gives nonempty pairs (3,6) and (5,4) at n = 8 and the ordered list [8,3,6,5,4,1,7,2]. The cycle and index calculations apply to every J.",
+      "quantifiers": "When n % 4 = 0 the size bound gives n = 4J+4 for a unique J ≥ 0. The first run occupies rounds 1,…,2J and the second 2J+1,…,4J. This leaves 0 and the tail 4J+1,…,4J+3 = n−1.",
+      "scope_and_credit": "The paired orbit comes from Russo. The frozen formula indexes it at the initial label and incorporates it into the all-even statement.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The entry n is c(q_(a+1)) = c(1). If a is even then a+1 = 2t+3 at t = (a−2)/2, and the reflection position is 2t+2 = a. If a is odd then a+1 = 2t+2 at t = (a−1)/2, and its position is 2a+3+2t = 3a+2. Both t values are in their quoted ranges and 1 ≤ r < n. Thus the two branches of topIndex are exactly the required offsets. At a = 1, R = [5,3,4,2,1,6] starts the rotated list at index 5. At a = 2, R = [9,1,10,5,6,2,4,7,3,8] starts it at index 2.",
+      "clause": "residue-two",
+      "conclusion": "Reflection exchanges q_0 and q_1, so Z_n(q_0) = q_3 and Z_n(q_1) = q_2. For 2 ≤ j ≤ 2a+1, q_j is at most 2a+1 and differs from 2, so c(q_j) is outside the support. Thus Z_n(q_j) = c(q_j) and Z_n(c(q_j)) = q_((j+2) mod L). This yields exactly R: from q_0 take the odd indices 3,5,…,2a+1 with their reflections, then q_1, then the even indices 2,4,…,2a with their reflections. The last reflection in each run leads to q_1 or q_0 respectively. Rotating R at the entry n therefore gives the same successor relation, now with the initial label n.",
+      "definitions": "supportAt gives q_0 = 4a+1, q_j = 2j for 1 ≤ j ≤ a, and q_j = 2(j−a)−1 for a+1 ≤ j ≤ 2a+1. expandedAt places q_0 and q_1 at k = 0 and k = 2a+1. At k = 2t+1 or 2t+2 the quotient (k−1)/2 is t, and the test k % 2 = 1 selects q_(2t+3) before its reflection. At k = 2a+2+2t or 2a+3+2t the quotient (k−(2a+2))/2 is t, and the test k % 2 = 0 selects q_(2t+2) before its reflection. These are the exact guard ranges, and the largest q indices are 2a+1 and 2a respectively. The reflected value is 4a+3−x = n+1−x.",
+      "dependencies": "Theorem 18(b) and Definition 22 fix U and T_n, and the paper discusses the residue-two reduction. The explicit composition above proves the support cycle, the power identity and the exact indexing. https://arxiv.org/pdf/2611.22780v1#page=18",
+      "hypotheses": "Here m = 2a. Applying W then A sends n−1 to 2, sends 1 ≤ x < 2a to x+2, sends 2a to 1 via 4a, and sends 2a+1 to n−1. For 2a+2 ≤ x ≤ 4a, W takes x to x−1 and A takes it back to x. Both fix n. Thus U is exactly the q cycle of length L = 2a+2, fixing its complement. Since n = 2L−2, U⁻ⁿ = U², and topStep acts as Z_n = U² ∘ c for c(x) = n+1−x.",
+      "nonvacuity": "For each a ≥ 1 the support has 2a+2 distinct labels. Reflection takes q_2,…,q_(2a+1) bijectively to the 2a outside labels, and the two singleton entries and both runs form a genuine full orbit.",
+      "quantifiers": "Here n = 4a+2 ≥ 6, so Lean computes a = (n−2)/4 ≥ 1. The two runs use 0 ≤ t < a. Each has 2a entries, and with the two singletons this gives n entries. The residue (i+r) mod n is an index in this range.",
+      "scope_and_credit": "The prior 0C0E result proves the residue-two sweep, reversal, single top orbit and power-indexed bijection. The quoted R formulas and the parity offset give direct evaluation at each round. https://github.com/the-omega-institute/trureturing/blob/0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5/D5/S3/Combinatorics/Permutation/RussoExtremalHeap.lean#L688-L734",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The power at i = 0 is the identity, and i = n−1 gives the last listed label. The next step has exponent n and belongs to the return conjunct.",
+      "clause": "round-by-round",
+      "conclusion": "Write f(i) = closedAt n i. Then f(0) = n by the size-two branch, the residueZeroAt zero branch, or R_r = c(1) = n. The swap gives the successor at size two. For n = 4J+4 the U⁻ⁿ action fixes the even images and moves the odd images back by four modulo n−2. This gives the even member of each pair, the next odd member or tail, and the quoted transitions 1 → n−1 → 2. For n = 4a+2 the support identities give Z_n(R_k) = R_((k+1) mod n), including the transitions to q_1 and q_0. Since (((i+r) mod n)+1) mod n = (i+1+r) mod n, the same successor relation holds after rotation. Hence f(i+1) = Z_n(f(i)) whenever i+1 < n. Induction from f(0) = n gives the required pointwise equality. Rounds 1,…,n−1 then give the subsequent parked labels in their prescribed order.",
+      "definitions": "The iterate equations at zero and successor yield iterate (topStep n) i n = Z_n^i(n) by induction, since topStep realizes Z_n on the carrier. The three branches of closedAt evaluate respectively F_2, the residue-zero pairs and tail, and the rotated R. Thus the Lean equality has the same two values as the quoted equation.",
+      "dependencies": "Definition 22 identifies the parked labels by powers of Z_n. The recurrence and the branch computations connect that prescription to the frozen pointwise statement. https://arxiv.org/pdf/2611.22780v1#page=16",
+      "hypotheses": "The initial label is n in the quote and the Lean iterate call. The swap, cycle maps and target state preserve 1,…,n, so induction continues within the domain where topStep equals the source step.",
+      "nonvacuity": "Each admitted n has an initial and a subsequent round. Pairwise step agreement pins down the phase and order, which set coverage alone would leave undetermined.",
+      "quantifiers": "The source interval 0 ≤ i < n is exactly i : Nat with i < n in the first Lean conjunct, for all n admitted by the outer binders.",
+      "scope_and_credit": "The direct lookup answers the closed-form clause of Russo’s §10 item 2. The published question is in words, and the frozen README supplies the formula under review. https://arxiv.org/pdf/2611.22780v1#page=20",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At n = 4 the final listed index is 3 and 2 → 4 closes the orbit with empty paired runs. At n = 6, r = 5, the last rotated index is 4 and the closing step is 1 → 6.",
+      "clause": "return",
+      "conclusion": "The final transition at size two is Z_2(1) = 2. In the residue-zero branch T_n(2) = n, and in the residue-two branch T_n(1) = n. A and W fix n, so U⁻ⁿ(n) = n in both branches. Therefore the step after the last listed label gives Z_n^n(n) = n in every case, exactly the frozen iterate equality.",
+      "definitions": "Since n = (n−1)+1, the successor equation rewrites iterate (topStep n) n n as topStep n (iterate (topStep n) (n−1) n). The pointwise equality at i = n−1 identifies that inner value with the last listed label.",
+      "dependencies": "The return identities follow from the quoted F_n endpoints, T_n, the swap and the fact that the lower cycles act only on 1,…,n−1.",
+      "hypotheses": "The quoted last values are F_2(1) = 1 and F_(4J+4)(4J+3) = 2. For n = 4a+2, R_r is the reflection of q_(a+1) = 1 and its support entry lies at r−1 in either paired run. As 1 ≤ r < n, (n−1+r) mod n = r−1, giving F_n(n−1) = R_(r−1) = 1.",
+      "nonvacuity": "The last listed index n−1 is admitted for every size, and its computed label gives a closing step of the prescribed permutation.",
+      "quantifiers": "For each admitted n the quoted equation has exponent n and initial label n. The second Lean conjunct supplies these two arguments to iterate (topStep n).",
+      "scope_and_credit": "This certifies the return at the stated exponent. The coverage clause supplies distinctness of the labels up to that return.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At J = 0 the four residue classes have one endpoint each, yielding [4,1,3,2]. At a = 1 the support {5,2,1,3} and the outside set {4,6} give six labels once each.",
+      "clause": "coverage",
+      "conclusion": "At n = 2 the formula lists [2,1]. At n = 4J+4, the four residue classes are exhausted once each. Class 0 is 4,8,…,4J and n. Class 1 is n−3,n−7,…,5 and 1. Class 2 is 6,10,…,4J+2 and 2. Class 3 is n−5,n−9,…,3 and n−1. At n = 4a+2 the singleton slots give q_0,q_1 and the two runs exhaust exactly the remaining q indices by parity. Reflection c is injective and maps the 2a remaining support labels to outside labels. The outside set is the interval 2a+2,…,4a and the singleton n, of total size 2a, so these reflections exhaust it once. The rotation i ↦ (i+r) mod n is a bijection with inverse k ↦ (k+n−r) mod n. It preserves all counts, yielding the exact Lean List.Perm and the displayed set equality.",
+      "definitions": "List.range n yields [0,…,n−1]. Its two maps give the list of direct F_n values and [1,…,n]. List.Perm requires multiplicity one at each x ∈ [n] and zero elsewhere, the multiplicities of the second list.",
+      "dependencies": "The residue-class partition and the support–complement bijection prove coverage directly from the formulas. The length of List.range n yields the equivalence to the exact Lean multiplicity condition.",
+      "hypotheses": "List.map preserves length, so the first list has length n. If the quoted set equality holds, every one of n distinct labels occurs at least once, exhausting all n slots. Thus each occurs exactly once and the two lists are permutations. Conversely List.Perm preserves list membership and gives precisely the quoted set equality.",
+      "nonvacuity": "The calculations exhaust the nonempty carrier for every even n ≥ 2, including both choices of the residue-two parity offset.",
+      "quantifiers": "The quoted set takes values at all and only the n indices 0 ≤ i < n.",
+      "scope_and_credit": "Coverage is of parked labels, including the initial one. Russo supplies the residue-zero orbit and 0C0E supplies the related residue-two power-indexed bijection. https://github.com/the-omega-institute/trureturing/blob/0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5/D5/S3/Combinatorics/Permutation/RussoExtremalHeap.lean#L688-L734",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "7b76da69c2d463856f36a6f31223067aba07392b3326ca4fc9f9d320a0a9a545",
+  "repository": "lean4human/L4H-20261215-104822-0A58-RussoTopParkingOrder",
+  "reviewer_operation": "site-review--ecomFtb-u1oWxC_ZCCsdJamL1V4hc_nGqLf9WxZbSM",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "Russo’s §10 item 2, first clause, asks for a closed formula for the top parking order. Definition 22 obtains the parked labels from powers of the prescribed Z_n starting at n. The staged manuscript gives a direct value at every allowed even n and round. The inverse of A ∘ W fixes the composition order in the frozen Lean input. At n = 2 the step is the swap. At n = 4J+4 the two lower-cycle lengths make the inverse power fix one cycle and move back two positions on the odd cycle. At n = 4a+2 it advances two support indices, and reflection gives the intermediate visits and determines the parity-dependent starting index. The resulting initial value and successor identities give the pointwise claim. The transition from the last label gives the return at exponent n. Disjoint residue classes or the support and its reflected complement give coverage, which the fixed length makes equivalent to the Lean list-permutation claim. Russo supplies the construction and the residue-zero orbit. The cited 0C0E result gives the overlapping residue-two sweep and power-indexed orbit, while the new formula specifies the direct indices. The cited v1 date is 2026-11-17. The Chinese locator’s 首句 is broader in isolation than 第一分句, while the printed location and mathematical scope identify the same first clause. https://arxiv.org/pdf/2611.22780v1#page=20",
+  "source_digest": "298e8049a02f3b65da4152d11614726ad07a0841910dd3500466290644f3cedd",
+  "target_id": "proposition"
+}
